@@ -1,7 +1,7 @@
 # Revised analyses (mktbranch)
 
 Analyses of the revised manuscript (G3-2026-407044), all based on the McDonald–Kreitman tests computed with
-**mktbranch** ([URL]). Data and results are not versioned; folder names and relative paths are kept so that
+**mktbranch** (https://github.com/manuelbt-web/mktbranch, v0.1.0). Data and results are not versioned; folder names and relative paths are kept so that
 the scripts run in place.
 
 ## 1. MKT runs (`polarized_MKT/config`)

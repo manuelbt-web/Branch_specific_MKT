@@ -17,7 +17,7 @@ to each focal species, using a three-species scheme (focal species / outgroup 1 
 *Ae. speltoides* / *Ae. mutica* / *Ae. tauschii*; *Ae. mutica* / *Ae. speltoides* / *Ae. tauschii*;
 *Ae. tauschii* / *Ae. longissima* / *T. urartu*; *T. urartu* / *T. monococcum* / *Ae. tauschii*).
 
-> **Revised version.** All McDonald–Kreitman tests are now computed with **mktbranch** ([URL]),
+> **Revised version.** All McDonald–Kreitman tests are now computed with **mktbranch** (https://github.com/manuelbt-web/mktbranch, v0.1.0),
 > which counts polymorphism and divergence on the same codons. The branch-specific divergence is
 > counted on the focal branch by polarizing each fixed difference with outgroup 2, instead of the
 > rounded CODEML estimates of the first submission. The scripts of the first submission that are no
@@ -111,7 +111,7 @@ Branch_specific_MKT/
 | Python | ≥ 3.8 | Pre-processing scripts |
 | MACSE | 2.x | Codon-aware alignment |
 | MAFFT | ≥ 7 | Multiple sequence alignment |
-| mktbranch | 0.1.0 | MKT / impMKT, two-species and branch-specific ([URL]) |
+| mktbranch | 0.1.0 | MKT / impMKT, two-species and branch-specific (https://github.com/manuelbt-web/mktbranch) |
 | PAML | 4.x | Branch-specific dN/dS (codeml) |
 | HMMcleaner | 1.x | Alignment cleaning |
 | read2snp | 2.x | Polymorphism calling from BAMs |
