@@ -1,0 +1,38 @@
+# mktbranch configuration — run A: two-species MKT / impMKT on ALL genes (outgroup 1 only)
+# Alignments: MACSE "Trim_non_homologous" aligned NT files of the two-species pipeline (MKT_2_species,
+# steps 2-3), copied read-only from the meso cluster:
+#   .../02_results/MACSE_alignments/<species>/cds_sequences_<outgroup>_outgroup/Trim_non_homologous
+# Headers: focal alleles  >GENE|<species>|<individual>|Allele_N|CDS
+#          outgroup 1     >GENE|<outgroup species>|<outgroup gene>|outgroup
+# No outgroup 2: only the two-species tests are computed. The branch-specific tests, UpSet plots and
+# branch decomposition come from run B (config/four_species.yaml, three-species alignments).
+output_dir: ../results/all_genes_2sp
+sfs_mode: folded
+n_bootstrap: 1000
+figures: true
+
+filters: {}
+
+species:
+  speltoides:
+    label: Ae. speltoides
+    alignments: ../../../../alignments_cluster/trim_non_homologous_speltoides.tar.gz
+    match: regex
+    outgroup1: '\|outgroup$'
+  mutica:
+    label: Ae. mutica
+    alignments: ../../../../alignments_cluster/trim_non_homologous_mutica.tar.gz
+    match: regex
+    outgroup1: '\|outgroup$'
+  tauschii:
+    label: Ae. tauschii
+    alignments: ../../../../alignments_cluster/trim_non_homologous_tauschii.tar.gz
+    match: regex
+    outgroup1: '\|outgroup$'
+    filters: {haploid: true}
+  urartu:
+    label: T. urartu
+    alignments: ../../../../alignments_cluster/trim_non_homologous_urartu.tar.gz
+    match: regex
+    outgroup1: '\|outgroup$'
+    filters: {haploid: true}

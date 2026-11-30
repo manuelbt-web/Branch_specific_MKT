@@ -1,0 +1,10 @@
+# Same filters as scripts/branch_counts_optionD.py: Dn_BS / Ds_BS must equal test_results/optionD_speltoides.tsv
+output_dir: ../results/validation_prototype
+n_bootstrap: 10
+filters: {max_missing_site: 1.0, min_called_alleles: 1}
+species:
+  speltoides:
+    alignments: ../../../supplemental_pdf/supplemental_files/dataset/alignments_branch_specific/alignments_branch_specific_speltoides.tar.gz
+    outgroup1: Aegilops_mutica
+    outgroup2: Aegilops_tauschii
+    ignore: [Aegilops_speltoides]
