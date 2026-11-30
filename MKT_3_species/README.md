@@ -5,6 +5,11 @@ that combine divergence (multi-species orthologs) and polymorphism
 (intraspecific CDS sequences) for McDonald-Kreitman Test (MKT) or
 dN/dS (codeml) analyses.
 
+> **Revised version.** The enriched alignments are the input of mktbranch run B
+> (`polarized_MKT/config/four_species.yaml`). The former polymorphism and dNdSpiNpiS steps and the
+> codeml-based branch-specific MKT were moved to [`../archive/MKT_3_species/`](../archive/MKT_3_species/);
+> codeml is still used for accelerated protein evolution and branch lengths.
+
 ---
 
 ## Directory structure

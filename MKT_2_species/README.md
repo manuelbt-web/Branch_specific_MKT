@@ -1,5 +1,10 @@
 # MKT 2-Species Pipeline
 
+> **Revised version.** Only steps 1–3 (alignments) are still used: their aligned files are the input of
+> mktbranch run A (`polarized_MKT/config/all_genes_2sp.yaml`), which counts polymorphism and divergence and
+> runs the MKT / impMKT. Steps 4–7 below (dNdSpiNpiS, EggLib, MKT Rmd) were moved to
+> [`../archive/MKT_2_species/`](../archive/MKT_2_species/) and are described here for the first submission only.
+
 This pipeline implements the two-species McDonald-Kreitman Test (MKT) using
 the dNdSpNpS framework.
 
