@@ -16,13 +16,40 @@ divergence/
 ├── codeml_inputs/
 │   ├── gene_tree.sh                  Step 1: VESPA infer_genetree
 │   ├── branch_table.sh               Step 2: Prepare codeml_input/ directories
+│   │                                          (also NNN-masks any all-gap codon
+│   │                                          columns automatically — see below)
+│   ├── mask_allgap_codons.py         Called automatically by branch_table.sh
 │   ├── codeml_set_up.sh              Step 3: VESPA codeml_setup
 │   └── correction_codeml.sh          Step 4: Fix directories; generate taskfarm
-└── run_codeml/
-    ├── run_codeml.sbatch             Step 5: SLURM array — run codeml
-    └── parse_results/
-        └── parse_results.py          Step 6: Parse codeml output → TSV
+├── run_codeml/
+│   ├── run_codeml.sbatch             Step 5: SLURM array — run codeml
+│   └── parse_results/
+│       └── parse_results.py          Step 6: Parse codeml output → TSV
+└── local_run/                        No-SLURM alternative for steps 1, 3, 5
+                                       and dNdSpiNpiS — see local_run/README.md.
+                                       Also fixes a couple of gaps in some
+                                       prebuilt VESPA containers (missing
+                                       dendropy / GenerateCodemlWorkspace.pl /
+                                       MIN_SEQUENCES patch) — read this if
+                                       codeml_setup fails immediately.
 ```
+
+---
+
+## All-gap codon columns (read this if `codeml_setup` fails on every gene)
+
+VESPA's `codeml_setup` hard-rejects any alignment with a codon column where
+**every** sequence is a gap (`Alignment::load failed: no sequence in site N`).
+`filter_codon_alignment.py` normally prevents this by replacing such columns
+with `NNN` before the divergence/polymorphism split. If that step was
+skipped (or raw MACSE output otherwise still contains a genuine shared-indel
+column relative to all outgroups — common with real biological alignments),
+`branch_table.sh` now runs `mask_allgap_codons.py` automatically at the end
+of Step 2 to NNN-mask any remaining all-gap codons in every
+`codeml_input/cleaned.fasta`. This is a no-op when none exist (e.g. because
+`filter_codon_alignment.py` already ran), so it is always safe to leave on.
+Disable with `branch_table.sh --no-mask-allgap-codons` if you are certain it
+is unnecessary.
 
 ---
 
@@ -96,6 +123,23 @@ docker run --rm vespa:latest --help
 # or
 singularity exec vespa.sif vespa --help
 ```
+
+### Using a different / pre-built container that already has VESPA
+
+If you're using an image other than the one built from `Dockerfile.vespa`
+above (e.g. a combined image that also bundles codeml and dNdSpiNpiS), it may
+be missing a couple of things `Dockerfile.vespa` bakes in: the `dendropy`
+package, `GenerateCodemlWorkspace.pl` wired onto `PATH`, and VESPA's
+`MIN_SEQUENCES`/`MIN_GENES` lowered from 7 to 3 (required for the standard
+3-taxon branch-specific MKT tree). Run this once per container to check for
+and fix all three:
+
+```bash
+docker exec <container> bash local_run/prepare_vespa_container.sh
+```
+
+It is a safe no-op if everything is already in place. See
+`local_run/README.md` for the full non-SLURM pipeline this belongs to.
 
 ---
 
@@ -327,6 +371,12 @@ All models use:
 | `No 'out' file` in parse_results.py | codeml failed or not finished | Check `codeml_<jobID>_<taskID>.err` SLURM logs |
 | `ERROR: branch taskfarm not found` | Wrong path to taskfarm | Verify `--taskfarm-branch` path |
 | `ERROR: task ID N is out of range` | `--array` size set before `--count` | Always run `--count` first, then submit |
+| `Alignment::load failed: no sequence in site N` (codeml_setup, most/all genes) | All-gap codon column(s) — expected raw MACSE output when filter_codon_alignment.py was skipped | `branch_table.sh` masks these to NNN automatically (Step 2) — re-run Step 2 if you disabled that with `--no-mask-allgap-codons` |
+| `Can't open perl script "GenerateCodemlWorkspace.pl"` | VESPA container missing the PATH wrapper | Run `local_run/prepare_vespa_container.sh` once per container |
+| `number of sequences (3) ... below minimum number (7)` | VESPA's default MIN_SEQUENCES/MIN_GENES not patched for 3-taxon trees | Run `local_run/prepare_vespa_container.sh` once per container |
+| codeml_setup calls succeed individually but fail en masse when run in parallel | `micromamba`/`conda` env-activation lock contention | Run `codeml_setup` sequentially — see `local_run/README.md` |
+| `codeml` "failure" but a valid `out` file with a final `lnL` line was written | Not a real failure — codeml exits non-zero after "end of tree file" even on success | Check the `out` file content, not the exit code (see `local_run/run_codeml_one.sh`) |
+| `merge_mkt_results.py` reports "0% of genes matched" | dNdSpiNpiS `.out` file is the raw stdout banner, not the clean table (only relevant for older `.out` files produced before this pipeline's dNdSpiNpiS scripts wrote the clean table directly to `-out=`) | Re-run dNdSpiNpiS with the current `dNdSpiNpiS.sbatch` / `local_run/run_dnds_one.sh`, which writes the clean table directly to `<gene>.out` |
 
 ---
 

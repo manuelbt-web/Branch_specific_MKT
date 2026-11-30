@@ -310,6 +310,9 @@ imputed). Adjusted p-values are in the output table for stricter filtering.
 | UpSet plot empty | No genes positive in any test | See above |
 | Combined tables not created | Fewer than 2 species in `SPECIES_LIST` | Add more species; combined step requires ≥2 |
 | `ortholog` column missing in combined | Orthogroup table not joined | Check `ORTHOGROUP_TABLE` path; verify `orthogroup_table.py` was run |
+| `merge_mkt_results.py` reports "0% of genes matched" for dNdSpiNpiS or codeml | Fixed — `gene_id` is now automatically normalized to a common `EVM..._HOG...` form across all three sources (polymorphism/dNdSpiNpiS/codeml gene_ids used to carry different pipeline-stage suffixes — `_polymorphism`, `_divergence`, `_NT_filtered` — that no single `--strip-suffix` could reconcile). If you still see this, the low-match-rate warning now also prints sample `gene_id` values from each source — compare them directly. |
+| `--divergence-dir` points at dNdSpiNpiS output but nothing parses | Pointed at the raw stdout banner log instead of the clean per-contig table | The current `dNdSpiNpiS.sbatch` / `local_run/run_dnds_one.sh` write the clean table directly to `<gene>.out` (banner goes to a separate `logs/` subdirectory) — re-run dNdSpiNpiS if your `.out` files predate this fix, or check `head -1` of one `.out` file: it should be a tab-separated header row (`Contig_name  Status  ...`), not `WARNING!!! ...` |
+| `orthogroup_table.tsv` has extra one-off species-like columns (e.g. a gene ID as a column header) | A few divergence FASTAs had contaminated/mis-split headers | `orthogroup_table.py` now drops any "species" appearing in <1% of input files and reports what it dropped — re-run it to get a clean table |
 
 ---
 
