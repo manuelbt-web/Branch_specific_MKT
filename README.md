@@ -184,9 +184,11 @@ the mktbranch results by the scripts of `polarized_MKT/revision_mktbranch/`.
 
 ```bash
 cd polarized_MKT
-mktbranch run config/all_genes_2sp.yaml    # run A: two-species tests on all genes
-mktbranch run config/four_species.yaml     # run B: two-species and branch-specific tests
-mktbranch figures config/combined.yaml
+pixi install                                         # mktbranch v0.1.0 + packages of the analysis scripts
+pixi run mktbranch run config/all_genes_2sp.yaml     # run A: two-species tests on all genes
+pixi run mktbranch run config/four_species.yaml      # run B: two-species and branch-specific tests
+pixi run python -I scripts/combine_runs.py --a results/all_genes_2sp --b results/four_species --out results/combined
+pixi run mktbranch figures config/combined.yaml
 ```
 
 ### Step 2 — Run downstream analyses

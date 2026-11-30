@@ -1,0 +1,23 @@
+# Python environment of the revised analyses (polarized_MKT/scripts, polarized_MKT/revision_mktbranch).
+# mktbranch is installed from its own repository at the version used in the manuscript.
+#   pixi install
+#   pixi run mktbranch run config/four_species.yaml
+#   pixi run python -I revision_mktbranch/<folder>/scripts/<script>.py
+# MKado (comparison scripts in scripts/) is not installed: give the path of its source with --mkado-src.
+[workspace]
+name = "branch_specific_mkt_revision"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = "3.11.*"
+numpy = "*"
+scipy = "*"
+pyyaml = "*"
+pandas = "*"
+matplotlib = "*"
+pillow = "*"
+reportlab = "*"
+
+[pypi-dependencies]
+mktbranch = { git = "https://github.com/manuelbt-web/mktbranch.git", tag = "v0.1.0" }
