@@ -13,8 +13,17 @@ This repository contains all scripts and analysis pipelines for a **branch-speci
 - *Triticum urartu*
 
 The analysis identifies genes evolving under positive selection at the branch leading
-to each focal species, while using *T. aestivum* orthologs as the outgroup for
-divergence estimation.
+to each focal species, using a three-species scheme (focal species / outgroup 1 / outgroup 2:
+*Ae. speltoides* / *Ae. mutica* / *Ae. tauschii*; *Ae. mutica* / *Ae. speltoides* / *Ae. tauschii*;
+*Ae. tauschii* / *Ae. longissima* / *T. urartu*; *T. urartu* / *T. monococcum* / *Ae. tauschii*).
+
+> **Revised version.** All McDonald–Kreitman tests are now computed with **mktbranch** ([URL]),
+> which counts polymorphism and divergence on the same codons. The branch-specific divergence is
+> counted on the focal branch by polarizing each fixed difference with outgroup 2, instead of the
+> rounded CODEML estimates of the first submission. The scripts of the first submission that are no
+> longer used are in [`archive/`](archive/) (tag `v1-submission` for the original layout). The
+> analyses of the revision are described in
+> [`polarized_MKT/revision_mktbranch/README.md`](polarized_MKT/revision_mktbranch/README.md).
 
 ---
 
@@ -47,30 +56,31 @@ Branch_specific_MKT/
 │   ├── orthofinder.sbatch             # OrthoFinder (HOG-based orthogroups)
 │   └── reciprocal_blast.sbatch
 │
-├── MKT_2_species/                     # Step 3a — Standard 2-species MKT (reference)
+├── MKT_2_species/                     # Step 3a — 2-species alignments
 │   ├── step1_add_outgroup/
 │   ├── step2_MACSE_trim/
-│   ├── step3_MACSE_align/
-│   ├── step4_prep_dNdS/
-│   ├── step5_run_dNdSpNpS/
-│   ├── step6_polymorphism/
-│   └── step7_MKT/
+│   └── step3_MACSE_align/
 │
-├── MKT_3_species/                     # Step 3b — Branch-specific 3-species MKT (MAIN)
+├── MKT_3_species/                     # Step 3b — 3-species alignments
 │   ├── Alignment_divergence/          # MAFFT alignment → HMMcleaner → PAL2NAL
 │   ├── Alignment_polymorphism/        # MACSE alignment for focal species
-│   ├── EnrichAlignment/               # Codon alignment enrichment + PAML setup
-│   │   ├── orthogroup_table.py        # Build HOG → species gene table
-│   │   ├── MACSE_enrichment.py
-│   │   ├── filter_codon_alignment.py
-│   │   └── filter_codon_alignment/
-│   │       ├── divergence/            # PAML codeml branch model (dN/dS)
-│   │       │   ├── codeml_inputs/
-│   │       │   └── run_codeml/
-│   │       └── polymorphism/          # Polymorphism statistics (egglib)
-│   └── branch_specific_MKT/          # R analysis package (MAIN ENTRY POINT)
-│       ├── render_analysis.R          # ← RUN THIS to generate all MKT results
-│       └── branch_specific_MKT_analysis.Rmd
+│   └── EnrichAlignment/               # Codon alignment enrichment + PAML setup
+│       ├── orthogroup_table.py        # Build HOG → species gene table
+│       ├── MACSE_enrichment.py
+│       ├── filter_codon_alignment.py
+│       └── filter_codon_alignment/
+│           └── divergence/            # PAML codeml (accelerated evolution, branch lengths)
+│               ├── codeml_inputs/
+│               └── run_codeml/
+│
+├── polarized_MKT/                     # Step 3c — MKT with mktbranch (revision, MAIN)
+│   ├── config/                        # mktbranch runs (A: all 2-species alignments; B: 3-species)
+│   ├── scripts/                       # validation of the counting rules (CODEML, MKado, dNdSpiNpiS)
+│   └── revision_mktbranch/            # analyses of the revised manuscript (see its README)
+│
+├── revision_G3/scripts/               # reviewer-response helpers, CODEML M0 re-run (branch length t)
+│
+├── archive/                           # scripts of the first submission no longer used
 │
 ├── Recombinaison_analysis/            # Step 4 — Recombination landscape
 │
@@ -101,6 +111,7 @@ Branch_specific_MKT/
 | Python | ≥ 3.8 | Pre-processing scripts |
 | MACSE | 2.x | Codon-aware alignment |
 | MAFFT | ≥ 7 | Multiple sequence alignment |
+| mktbranch | 0.1.0 | MKT / impMKT, two-species and branch-specific ([URL]) |
 | PAML | 4.x | Branch-specific dN/dS (codeml) |
 | HMMcleaner | 1.x | Alignment cleaning |
 | read2snp | 2.x | Polymorphism calling from BAMs |
@@ -148,58 +159,40 @@ Raw BAMs
 2. Orthology/      — compute reciprocal best hits OR OrthoFinder HOGs
     │
     ▼
-3. MKT_3_species/  — align sequences (divergence + polymorphism),
-                     run codeml branch model, merge tables
+3. MKT_2_species/ (steps 1–3), MKT_3_species/ — codon alignments;
+                     codeml (accelerated protein evolution, branch length t)
     │
     ▼
-4. branch_specific_MKT/render_analysis.R   ← PRODUCES branch_specific_MKT_results.tsv
+4. polarized_MKT/  — mktbranch: polymorphism, two-species and branch-specific
+                     divergence, MKT / impMKT, candidates
     │
     ├──▶ 5. Recombinaison_analysis/
-    ├──▶ 6. Expression_analysis/render_expression.R
-    ├──▶ 7. protein_protein_interactions/render_ppi.R
-    └──▶ 8. 2DNS/render_2dns.R
+    └──▶ 6. polarized_MKT/revision_mktbranch/ — expression, pathways (2DNS), PPI,
+            GO, InterProScan, PRGdb / PlantASRG BLAST, mating-system comparison,
+            supplementary material
 ```
 
-All downstream analyses (steps 5–8) read **`branch_specific_MKT_results.tsv`**
-produced by `render_analysis.R`. Run `render_analysis.R` **before** any downstream
-analysis.
+The published Rmd templates of `Expression_analysis/`, `2DNS/` and
+`protein_protein_interactions/` are reused unchanged; only their inputs are rebuilt from
+the mktbranch results by the scripts of `polarized_MKT/revision_mktbranch/`.
 
 ---
 
 ## Quick Start
 
-### Step 1 — Run the branch-specific MKT
+### Step 1 — Run the MKT
 
-```r
-# In RStudio or R console, from the MKT_3_species/branch_specific_MKT/ directory:
-source("render_analysis.R")
-
-# Or from the terminal:
-Rscript MKT_3_species/branch_specific_MKT/render_analysis.R
+```bash
+cd polarized_MKT
+mktbranch run config/all_genes_2sp.yaml    # run A: two-species tests on all genes
+mktbranch run config/four_species.yaml     # run B: two-species and branch-specific tests
+mktbranch figures config/combined.yaml
 ```
-
-Fill in `SPECIES_LIST` in `render_analysis.R` with species-specific paths before running.
-See `MKT_3_species/branch_specific_MKT/README.md` for full instructions.
 
 ### Step 2 — Run downstream analyses
 
-Each downstream analysis has its own launcher (`render_*.R`):
-
-```r
-# Expression enrichment (requires DESeq2)
-source("Expression_analysis/render_expression.R")
-
-# Protein–protein interaction network
-source("protein_protein_interactions/render_ppi.R")
-
-# Gene set MK test (KEGG pathways)
-source("2DNS/render_2dns.R")
-```
-
-### Step 3 — View reports
-
-Each launcher generates an HTML report in its `results/` subdirectory.
-Open `results/<analysis>/<analysis>.html` in a browser.
+See [`polarized_MKT/revision_mktbranch/README.md`](polarized_MKT/revision_mktbranch/README.md):
+each script states in its header what it does and from which folder it runs.
 
 ---
 
@@ -220,31 +213,13 @@ Raw sequencing data (FASTQ/BAM files) are deposited at:
 
 ## Output Structure
 
-Each analysis produces self-contained HTML reports and TSV result tables:
-
-```
-results/
-├── speltoides/
-│   ├── branch_specific_MKT_analysis.html
-│   ├── branch_specific_MKT_results.tsv   ← used by all downstream analyses
-│   ├── candidates_all.tsv
-│   └── candidates_branch_specific.tsv
-├── mutica/          (same structure)
-├── tauschii/        (same structure)
-├── urartu/          (same structure)
-├── combined/        (cross-species candidate tables)
-├── expression/      (from render_expression.R)
-├── ppi/             (from render_ppi.R)
-└── 2dns/            (from render_2dns.R)
-```
+mktbranch writes one table per species with the per-gene counts and tests
+(`polarized_MKT/results/<run>/<species>/`); these tables are deposited on Zenodo as
+Files S7–S14. Results are not versioned (see `.gitignore`).
 
 ---
 
 ## Reproducibility
-
-All analyses are fully automated through the launcher scripts. The only manual
-input is specifying file paths in the `SPECIES_LIST` configuration block at the top
-of each launcher.
 
 All R analyses set a fixed random seed (`seed = 123` by default) and report the
 full session information (`sessionInfo()`) at the end of each HTML report.
@@ -258,18 +233,9 @@ are versioned directly in the repository.
 The `MKT_3_species/` pipeline includes automated checks so that a single
 malformed gene or file cannot silently corrupt the final result table:
 
-- **Gene ID normalization** — polymorphism, dNdSpiNpiS, and codeml stages each
-  append their own suffix to gene identifiers (e.g. `_polymorphism`,
-  `_divergence`, `_NT_filtered`). `merge_mkt_results.py` strips all known
-  pipeline suffixes down to a single canonical `EVM..._HOG...` key before
-  joining the three sources, and prints sample IDs from each source whenever
-  the match rate is low so a mismatch is diagnosable at a glance.
 - **All-gap codon masking** — `branch_table.sh` automatically replaces any
   codon column that is 100% gaps with `NNN` before handing alignments to
   `codeml_setup` (disable with `--no-mask-allgap-codons` if not needed).
-- **Clean dNdSpiNpiS output** — `dNdSpiNpiS.sbatch` writes the per-gene result
-  table directly to `<gene>.out`; run banners and warnings go to a separate
-  `logs/<gene>.log` so the two are never mixed.
 - **Orthogroup table contamination check** — `orthogroup_table.py` drops any
   "species" column derived from a contaminated/mis-split FASTA header (i.e.
   one present in fewer than 1% of input files) and reports what it dropped,

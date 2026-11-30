@@ -1,0 +1,10 @@
+# mktbranch figures for the combined result set (scripts/combine_runs.py):
+#   two-species tests from run A (config/all_genes_2sp.yaml, all genes),
+#   branch-specific tests, branch decomposition and SFS from run B (config/four_species.yaml).
+# Only used with `mktbranch figures` (no alignments are read). UpSet plots: see run B.
+output_dir: ../results/combined
+species:
+  speltoides: {label: Ae. speltoides, alignments: none}
+  mutica: {label: Ae. mutica, alignments: none}
+  tauschii: {label: Ae. tauschii, alignments: none}
+  urartu: {label: T. urartu, alignments: none}

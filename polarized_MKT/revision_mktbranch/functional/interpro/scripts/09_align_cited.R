@@ -1,0 +1,6 @@
+suppressPackageStartupMessages(library(Biostrings)); data(BLOSUM62)
+d <- read.delim("raw/cited_refs.tsv", header=FALSE, quote="")
+cl <- function(x) gsub("[^ACDEFGHIKLMNPQRSTVWY]", "X", x)
+o <- do.call(rbind, lapply(seq_len(nrow(d)), function(i){ a <- pairwiseAlignment(AAString(cl(d$V2[i])), AAString(cl(d$V4[i])), type="local", substitutionMatrix=BLOSUM62, gapOpening=11, gapExtension=1)
+ data.frame(protein=d$V1[i], ref=substr(d$V3[i],1,80), score=score(a), pid=round(pid(a,"PID1"),1), aln=nchar(a), qlen=nchar(d$V2[i]), rlen=nchar(d$V4[i])) }))
+o <- o[order(o$protein,-o$score),]; write.table(o,"results/identity_cited.tsv",sep="\t",quote=FALSE,row.names=FALSE); print(o,row.names=FALSE,right=FALSE)

@@ -1,0 +1,48 @@
+# mktbranch configuration — 4 Triticeae focal species (dataset alignments_branch_specific, Zenodo)
+# Paths are relative to this file. Roles are matched on the header prefix before the first '|'.
+output_dir: ../results/four_species
+sfs_mode: folded          # PnNeutral used by impMKT: folded (default) or unfolded
+n_bootstrap: 1000         # NI_TG / alpha_TG confidence interval
+figures: true
+filters:
+  max_missing_seq: 0.5    # drop focal alleles with > 50 % missing (dNdSpiNpiS -gapN_seq)
+  max_missing_site: 0.30  # max fraction of focal alleles missing at a codon (step6 / EggLib)
+  min_called_alleles: 2
+  tolerance_zone: 20      # codons; stop tolerated near sequence ends (dNdSpiNpiS)
+  allow_internal_bc: false
+  freq_cutoff: 0.15       # SDM threshold T
+  poly_count: dnds       # dnds (Bio++ rule, default) | egglib | position
+  biallelic_only: true   # exclude codons with a tri- or quadri-allelic position
+  seed: 42
+orthologs:                # optional: UpSet plots between two species (list; one entry per species pair)
+  - file: ../../../supplemental_pdf/supplemental_files/04_branch_specific_MKT_stats/File_S7_branch_specific_MKT_stats_speltoides.csv
+    columns:                # species key -> column holding that species' gene id (as in genes_<species>.tsv)
+      speltoides: gene_id
+      mutica: mutica_ortholog
+species:
+  speltoides:
+    label: Ae. speltoides
+    alignments: ../../../supplemental_pdf/supplemental_files/dataset/alignments_branch_specific/alignments_branch_specific_speltoides.tar.gz
+    outgroup1: Aegilops_mutica
+    outgroup2: Aegilops_tauschii
+    ignore: [Aegilops_speltoides]       # focal reference sequence: not used
+  mutica:
+    label: Ae. mutica
+    alignments: ../../../supplemental_pdf/supplemental_files/dataset/alignments_branch_specific/alignments_branch_specific_mutica.tar.gz
+    outgroup1: Aegilops_speltoides
+    outgroup2: Aegilops_tauschii
+    ignore: [Aegilops_mutica]
+  tauschii:
+    label: Ae. tauschii
+    alignments: ../../../supplemental_pdf/supplemental_files/dataset/alignments_branch_specific/alignments_branch_specific_tauschii.tar.gz
+    outgroup1: Aegilops_longissima
+    outgroup2: Triticum_urartu
+    ignore: [Aegilops_tauschii]
+    filters: {haploid: true}
+  urartu:
+    label: T. urartu
+    alignments: ../../../supplemental_pdf/supplemental_files/dataset/alignments_branch_specific/alignments_branch_specific_urartu.tar.gz
+    outgroup1: Triticum_monococcum
+    outgroup2: Aegilops_tauschii
+    ignore: [Triticum_urartu]
+    filters: {haploid: true}

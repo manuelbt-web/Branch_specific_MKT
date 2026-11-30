@@ -53,3 +53,20 @@ prompt.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ── Revision (mktbranch) ───────────────────────────────────────────────────────
+.pixi/
+outputs/
+raw/
+test_results/
+test/speltoides_20gene_test/
+*.gz
+# internal notes (not published)
+TASK.md
+questions.md
+recap.md
+SPEC_outil_MKT.md
+RAPPORT_expertise_comptage_branche.md
+responses.tex
+tableau_comparaison_methodes.tex
+revision_G3/docs/
